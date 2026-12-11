@@ -5,7 +5,7 @@ on:
     branches:
       - main
       - master
-  workflow_dispatch: # GitHub Actions tab se manually run karne ke liye
+  workflow_dispatch:
 
 jobs:
   build-apk:
@@ -24,8 +24,14 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: "stable"
+          flutter-version: "3.29.1"
           cache: true
+
+      - name: Create google-services.json from secret
+        if: ${{ secrets.GOOGLE_SERVICES_JSON != '' }}
+        run: |
+          mkdir -p android/app
+          echo "${{ secrets.GOOGLE_SERVICES_JSON }}" > android/app/google-services.json
 
       - name: Install dependencies
         run: flutter pub get
@@ -39,7 +45,6 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: app-release-apk
+          name: spin-to-earn-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
-          
